@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}{{ rental_property.name }}{% endblock %}
+{% block content %}
+    <a class="small text-secondary text-decoration-none" href="{% url 'property-list' %}"><i class="bi bi-arrow-left"></i> Properties</a>
+    <h1 class="h3 fw-bold mt-2 mb-1">{{ rental_property.name }}</h1>
+    <p class="text-secondary mb-4">{{ rental_property.city }} · owned by {{ rental_property.owner.name }}</p>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Commission</div>
+                <div class="sb-stat-value">{% widthratio rental_property.commission_rate 1 100 %}%</div>
+                <div class="small text-secondary">of the accommodation amount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Cleaning fee</div>
+                <div class="sb-stat-value">{{ rental_property.cleaning_fee|money }}</div>
+                <div class="small text-secondary">per reservation</div>
+            </div>
+        </div>
+    </div>
+    <div class="sb-card">
+        <div class="px-3 py-3 fw-semibold border-bottom">Latest reservations</div>
+        <div class="table-responsive">
+            <table class="table sb-table">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Channel</th>
+                        <th>Status</th>
+                        <th class="text-end">Paid by guest</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% include "rentals/_reservation_rows.html" with show_property=False %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

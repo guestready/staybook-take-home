@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+            <p class="text-secondary mb-0">{{ today|date:"DATE_FORMAT" }}</p>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Properties</div>
+                <div class="sb-stat-value">{{ properties_count }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Check-outs this month</div>
+                <div class="sb-stat-value">{{ month_reservations_count }}</div>
+                <div class="small text-secondary">{{ month_revenue|money }} paid by guests</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="sb-card p-3 h-100 d-block text-reset text-decoration-none" href="{% url 'payout-list' %}">
+                <div class="sb-stat-label">Draft payouts</div>
+                <div class="sb-stat-value">{{ draft_payouts }}</div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="sb-card p-3 h-100 d-block text-reset text-decoration-none" href="{% url 'invoice-list' %}">
+                <div class="sb-stat-label">Unpaid invoices</div>
+                <div class="sb-stat-value">{{ unpaid_invoices }}</div>
+            </a>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="sb-card h-100">
+                <div class="px-3 py-3 fw-semibold border-bottom">Check-ins in the next 7 days</div>
+                <div class="table-responsive">
+                    <table class="table sb-table">
+                        <tbody>
+                            {% for reservation in upcoming_check_ins %}
+                                <tr>
+                                    <td class="text-nowrap">{{ reservation.check_in|date:"SHORT_DATE_FORMAT" }}</td>
+                                    <td>{{ reservation.guest_name }}</td>
+                                    <td class="text-secondary">{{ reservation.rental_property.name }}</td>
+                                    <td class="text-secondary">{{ reservation.nights }} nights</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td class="text-secondary">No check-ins in the next 7 days.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="sb-card h-100">
+                <div class="px-3 py-3 fw-semibold border-bottom">Latest payouts</div>
+                <div class="table-responsive">
+                    <table class="table sb-table">
+                        <tbody>
+                            {% for payout in recent_payouts %}
+                                <tr>
+                                    <td><a href="{% url 'payout-detail' payout.pk %}">{{ payout.owner.name }}</a></td>
+                                    <td class="text-secondary">{{ payout.period|date:"YEAR_MONTH_FORMAT" }}</td>
+                                    <td class="sb-amount">{{ payout.amount|money }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td class="text-secondary">No payouts yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

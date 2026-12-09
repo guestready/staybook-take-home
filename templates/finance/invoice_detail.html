@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Invoice {{ invoice.number }}{% endblock %}
+{% block content %}
+    <a class="small text-secondary text-decoration-none" href="{% url 'invoice-list' %}"><i class="bi bi-arrow-left"></i> Invoices</a>
+    <div class="sb-card p-4 p-md-5 mt-2">
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-3 mb-4">
+            <div>
+                <div class="text-secondary small">Invoice</div>
+                <h1 class="h3 fw-bold mb-0">{{ invoice.number }}</h1>
+            </div>
+            <div class="text-sm-end">
+                <span class="sb-status sb-status-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+                <div class="small text-secondary mt-2">Issued on {{ invoice.issued_on|date:"DATE_FORMAT" }}</div>
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="text-secondary small">From</div>
+                <div class="fw-medium">{{ invoice.client.name }}</div>
+            </div>
+            <div class="col-sm-6">
+                <div class="text-secondary small">To</div>
+                <div class="fw-medium">{{ invoice.owner.name }}</div>
+                <div class="small text-secondary">{{ invoice.owner.email }}</div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table sb-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th class="text-end">Excl. VAT</th>
+                        <th class="text-end">VAT rate</th>
+                        <th class="text-end">VAT</th>
+                        <th class="text-end">Incl. VAT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in invoice.lines.all %}
+                        <tr>
+                            <td>{{ line.description }}</td>
+                            <td class="sb-amount">{{ line.amount_excl_vat|money }}</td>
+                            <td class="sb-amount">{% widthratio line.vat_rate 1 100 %}%</td>
+                            <td class="sb-amount">{{ line.vat_amount|money }}</td>
+                            <td class="sb-amount">{{ line.amount_incl_vat|money }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="text-end text-secondary" colspan="4">Total excl. VAT</td>
+                        <td class="sb-amount">{{ invoice.total_excl_vat|money }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-end text-secondary" colspan="4">VAT</td>
+                        <td class="sb-amount">{{ invoice.total_vat|money }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-end fw-bold" colspan="4">Total</td>
+                        <td class="sb-amount fw-bold">{{ invoice.total_incl_vat|money }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endblock %}

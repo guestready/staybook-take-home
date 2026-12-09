@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+    <h1 class="h3 fw-bold mb-1">Invoices</h1>
+    <p class="text-secondary mb-4">The commission invoices sent to owners every month.</p>
+    <div class="sb-card">
+        <div class="table-responsive">
+            <table class="table sb-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Owner</th>
+                        <th>Month</th>
+                        <th>Issued on</th>
+                        <th>Status</th>
+                        <th class="text-end">Total incl. VAT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                        <tr>
+                            <td><a class="fw-medium" href="{% url 'invoice-detail' invoice.pk %}">{{ invoice.number }}</a></td>
+                            <td>{{ invoice.owner.name }}</td>
+                            <td>{{ invoice.period|date:"YEAR_MONTH_FORMAT" }}</td>
+                            <td>{{ invoice.issued_on|date:"SHORT_DATE_FORMAT" }}</td>
+                            <td><span class="sb-status sb-status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+                            <td class="sb-amount fw-medium">{{ invoice.total_incl_vat|money }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-secondary">No invoices yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+{% endblock %}

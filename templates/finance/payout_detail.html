@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Payout to {{ payout.owner.name }}{% endblock %}
+{% block content %}
+    <a class="small text-secondary text-decoration-none" href="{% url 'payout-list' %}"><i class="bi bi-arrow-left"></i> Payouts</a>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Payout to {{ payout.owner.name }}</h1>
+            <p class="text-secondary mb-0">{{ payout.period|date:"YEAR_MONTH_FORMAT" }} · {{ payout.owner.email }}</p>
+        </div>
+        {% if payout.status == "draft" %}
+            <form method="post" action="{% url 'payout-mark-paid' payout.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sb" type="submit"><i class="bi bi-check2-circle"></i> Mark as paid</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Amount</div>
+                <div class="sb-stat-value">{{ payout.amount|money }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="sb-card p-3 h-100">
+                <div class="sb-stat-label">Status</div>
+                <div class="mt-2"><span class="sb-status sb-status-{{ payout.status }}">{{ payout.get_status_display }}</span></div>
+                {% if payout.paid_on %}
+                    <div class="small text-secondary mt-2">Paid on {{ payout.paid_on|date:"SHORT_DATE_FORMAT" }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

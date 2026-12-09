@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Payouts{% endblock %}
+{% block content %}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Payouts</h1>
+            <p class="text-secondary mb-0">What each owner receives for the reservations checking out in a month.</p>
+        </div>
+        <form class="d-flex flex-wrap gap-2" method="post" action="{% url 'payout-generate' %}">
+            {% csrf_token %}
+            {{ generate_form.period }}
+            <button class="btn btn-sb text-nowrap" type="submit"><i class="bi bi-arrow-repeat"></i> Generate payouts</button>
+        </form>
+    </div>
+    <form class="d-flex flex-wrap gap-2 mb-3" method="get">
+        <div>{{ filter_form.period }}</div>
+        <button class="btn btn-outline-secondary" type="submit">Show month</button>
+        {% if request.GET.period %}
+            <a class="btn btn-link text-secondary" href="{% url 'payout-list' %}">All months</a>
+        {% endif %}
+    </form>
+    <div class="sb-card">
+        <div class="table-responsive">
+            <table class="table sb-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Owner</th>
+                        <th>Month</th>
+                        <th>Status</th>
+                        <th>Paid on</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payout in payouts %}
+                        <tr>
+                            <td><a class="fw-medium" href="{% url 'payout-detail' payout.pk %}">{{ payout.owner.name }}</a></td>
+                            <td>{{ payout.period|date:"YEAR_MONTH_FORMAT" }}</td>
+                            <td><span class="sb-status sb-status-{{ payout.status }}">{{ payout.get_status_display }}</span></td>
+                            <td>{{ payout.paid_on|date:"SHORT_DATE_FORMAT"|default:"–" }}</td>
+                            <td class="sb-amount fw-medium">{{ payout.amount|money }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-secondary">No payouts for this month yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+{% endblock %}
