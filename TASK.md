@@ -29,5 +29,5 @@ This one is open on purpose. Decide what to build, and write down what you assum
 5. Add **Irostovsky** as a collaborator of your repository (Settings → Collaborators), and reply to our email with
    the links to your pull requests and how long it took in total.
 
-In the interview we will go through your pull request together, and ask you to make one small change live,
+In the interview we will go through your pull requests together, and ask you to make one small change live,
 with your own tools.
