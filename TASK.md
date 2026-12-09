@@ -24,7 +24,8 @@ This one is open on purpose. Decide what to build, and write down what you assum
    - how you tested it;
    - anything else you noticed;
    - how long it took.
-4. Add the GitHub users from our email as collaborators of your repository, and reply to the email with the link.
+4. Add **Irostovsky** as a collaborator of your repository (Settings → Collaborators), and reply to our email with
+   the link to the pull request.
 
 In the interview we will go through your pull request together, and ask you to make one small change live,
 with your own tools.
